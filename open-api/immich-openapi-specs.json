@@ -24782,29 +24782,13 @@
             "x-immich-state": "Deprecated"
           },
           "libraryIds": {
-            "deprecated": true,
             "description": "Filter by library IDs",
             "items": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
               "type": "string"
             },
-            "type": "array",
-            "x-immich-history": [
-              {
-                "version": "v1",
-                "state": "Added"
-              },
-              {
-                "version": "v2",
-                "state": "Stable"
-              },
-              {
-                "version": "v3.2.0",
-                "state": "Deprecated"
-              }
-            ],
-            "x-immich-state": "Deprecated"
+            "type": "array"
           },
           "make": {
             "deprecated": true,
@@ -29944,6 +29928,15 @@
               }
             ],
             "x-immich-state": "Deprecated"
+          },
+          "libraryIds": {
+            "description": "Filter by library IDs",
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            },
+            "type": "array"
           },
           "make": {
             "deprecated": true,

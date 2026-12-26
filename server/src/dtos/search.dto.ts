@@ -376,7 +376,7 @@ const MetadataSearchSchema = withShapeExclusivity(
     order: AssetOrderSchema.optional().describe('Sort order').meta(DEPRECATED_FLAT_FIELD),
     page: z.int().min(1).optional().describe('Page number').meta(DEPRECATED_FLAT_FIELD),
     orderBy: SearchOrderSchema.optional().meta(ADDED_V3_2),
-    libraryIds: z.array(z.uuidv4()).optional().describe('Filter by library IDs').meta(DEPRECATED_FLAT_FIELD),
+    libraryIds: z.array(z.uuidv4()).optional().describe('Filter by library IDs'),
     cursor: cursorField,
   }),
 ).meta({ id: 'MetadataSearchDto' });
@@ -395,6 +395,7 @@ const SmartSearchSchema = withShapeExclusivity(
     queryAssetId: z.uuidv4().optional().describe('Asset ID to use as search reference'),
     language: z.string().optional().describe('Search language code'),
     page: z.int().min(1).optional().describe('Page number').meta(DEPRECATED_FLAT_FIELD),
+    libraryIds: z.array(z.uuidv4()).optional().describe('Filter by library IDs'),
     filter: filterField,
   }),
 ).meta({ id: 'SmartSearchDto' });

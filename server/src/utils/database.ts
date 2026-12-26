@@ -13,11 +13,9 @@ import {
   Selectable,
   ShallowDehydrateObject,
   SqlBool,
-  expressionBuilder,
   sql,
 } from 'kysely';
 import { PostgresJSDialect } from 'kysely-postgres-js';
-import { has } from 'lodash-es';
 import { jsonArrayFrom, jsonObjectFrom } from 'kysely/helpers/postgres';
 import { Notice, PostgresError } from 'postgres';
 import { LockableProperty, Person, columns, lockableProperties } from 'src/database.js';
