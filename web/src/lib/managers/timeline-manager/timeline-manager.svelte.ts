@@ -85,7 +85,7 @@ export class TimelineManager extends VirtualScrollManager {
   initTask = new CancellableTask(
     () => {
       this.isInitialized = true;
-      if (this.#options.albumId || this.#options.personId) {
+      if (this.options.albumId || this.options.personId) {
         return;
       }
       this.connect();
@@ -99,7 +99,7 @@ export class TimelineManager extends VirtualScrollManager {
 
   static #INIT_OPTIONS = {};
   #websocketSupport: WebsocketSupport | undefined;
-  #options: TimelineManagerOptions = TimelineManager.#INIT_OPTIONS;
+  options: TimelineManagerOptions = $state.raw(TimelineManager.#INIT_OPTIONS);
   #updatingViewportProximities = false;
   #scrollableElement: HTMLElement | undefined = $state();
   #unsubscribes: Array<() => void> = [];
@@ -123,7 +123,7 @@ export class TimelineManager extends VirtualScrollManager {
       eventManager.on({
         AssetUpdate: (asset: AssetResponseDto) => {
           const timelineAsset = toTimelineAsset(asset);
-          if (this.#options.albumId || this.#options.personId) {
+          if (this.options.albumId || this.options.personId) {
             this.#updateAssets([timelineAsset]);
           } else {
             this.upsertAssets([timelineAsset]);
@@ -131,24 +131,24 @@ export class TimelineManager extends VirtualScrollManager {
         },
         AssetsArchive: (assetIds) => this.update(assetIds, (asset) => (asset.visibility = AssetVisibility.Archive)),
         AssetsUnarchive: (assets) => {
-          if (this.#options.visibility === AssetVisibility.Archive) {
+          if (this.options.visibility === AssetVisibility.Archive) {
             this.removeAssets(assets.map((asset) => asset.id));
           } else {
             this.upsertAssets(assets);
           }
         },
         AlbumRemoveAssets: ({ assetIds, albumIds }) => {
-          if (this.#options.albumId && albumIds.includes(this.#options.albumId)) {
+          if (this.options.albumId && albumIds.includes(this.options.albumId)) {
             this.removeAssets(assetIds);
           }
         },
         StackCreate: (stack) => {
-          if (this.#options.withStacked) {
+          if (this.options.withStacked) {
             updateStackedAssetInTimeline(this, stack);
           }
         },
         StackDelete: ({ assets }) => {
-          if (!this.#options.withStacked) {
+          if (!this.options.withStacked) {
             return;
           }
           this.update(
@@ -158,7 +158,7 @@ export class TimelineManager extends VirtualScrollManager {
           this.upsertAssets(assets.map((asset) => toTimelineAsset(asset)));
         },
         StackUpdate: (stack) => {
-          if (!this.#options.withStacked) {
+          if (!this.options.withStacked) {
             return;
           }
           // unstack and re-stack
@@ -301,7 +301,7 @@ export class TimelineManager extends VirtualScrollManager {
   async #initializeTimelineMonths() {
     const timebuckets = await getTimeBuckets({
       ...authManager.params,
-      ...this.#options,
+      ...this.options,
     });
 
     this.months = timebuckets.map((timeBucket) => {
@@ -311,8 +311,8 @@ export class TimelineManager extends VirtualScrollManager {
         { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1 },
         timeBucket.count,
         false,
-        this.#options.order,
-        this.#options.orderBy,
+        this.options.order,
+        this.options.orderBy,
       );
     });
     this.albumAssets.clear();
@@ -323,7 +323,7 @@ export class TimelineManager extends VirtualScrollManager {
     if (options.deferInit) {
       return;
     }
-    if (this.#options !== TimelineManager.#INIT_OPTIONS && isEqual(this.#options, options)) {
+    if (this.options !== TimelineManager.#INIT_OPTIONS && isEqual(this.options, options)) {
       return;
     }
 
@@ -343,7 +343,7 @@ export class TimelineManager extends VirtualScrollManager {
     this.months = [];
     this.albumAssets.clear();
     await this.initTask.execute(async () => {
-      this.#options = options;
+      this.options = options;
       await this.#initializeTimelineMonths();
     }, true);
   }
@@ -369,7 +369,7 @@ export class TimelineManager extends VirtualScrollManager {
     }
 
     if (!this.initTask.executed) {
-      await (this.initTask.loading ? this.initTask.waitUntilCompletion() : this.#init(this.#options));
+      await (this.initTask.loading ? this.initTask.waitUntilCompletion() : this.#init(this.options));
     }
 
     const changedWidth = viewport.width !== this.viewportWidth;
@@ -414,7 +414,7 @@ export class TimelineManager extends VirtualScrollManager {
     }
 
     const executionStatus = await timelineMonth.loader?.execute(async (signal: AbortSignal) => {
-      await loadFromTimeBuckets(this, timelineMonth, this.#options, signal);
+      await loadFromTimeBuckets(this, timelineMonth, this.options, signal);
     }, cancelable);
     if (executionStatus === 'LOADED') {
       updateGeometry(this, timelineMonth, { invalidateHeight: false });
@@ -458,7 +458,7 @@ export class TimelineManager extends VirtualScrollManager {
     }
 
     timelineMonth = await this.#loadTimelineMonthAtTime(
-      getOrderingDate(timelineAsset, this.#options.orderBy || AssetOrderBy.TakenAt),
+      getOrderingDate(timelineAsset, this.options.orderBy || AssetOrderBy.TakenAt),
       { cancelable: false },
     );
     if (timelineMonth?.findAssetById({ id })) {
@@ -527,11 +527,11 @@ export class TimelineManager extends VirtualScrollManager {
   }
 
   protected upsertSegmentForAsset(asset: TimelineAsset) {
-    const dateTime = getOrderingDate(asset, this.#options.orderBy || AssetOrderBy.TakenAt);
+    const dateTime = getOrderingDate(asset, this.options.orderBy || AssetOrderBy.TakenAt);
     let month = getTimelineMonthByDate(this, dateTime);
 
     if (!month) {
-      month = new TimelineMonth(this, dateTime, 1, true, this.#options.order, this.#options.orderBy);
+      month = new TimelineMonth(this, dateTime, 1, true, this.options.order, this.options.orderBy);
       this.months.push(month);
     }
     return month;
@@ -663,11 +663,11 @@ export class TimelineManager extends VirtualScrollManager {
 
   isExcluded(asset: TimelineAsset) {
     return (
-      isMismatched(this.#options.visibility, asset.visibility) ||
-      isMismatched(this.#options.isFavorite, asset.isFavorite) ||
-      isMismatched(this.#options.isTrashed, asset.isTrashed) ||
-      (this.#options.tagId && asset.tags && !asset.tags.includes(this.#options.tagId)) ||
-      (this.#options.assetFilter !== undefined && !this.#options.assetFilter.has(asset.id))
+      isMismatched(this.options.visibility, asset.visibility) ||
+      isMismatched(this.options.isFavorite, asset.isFavorite) ||
+      isMismatched(this.options.isTrashed, asset.isTrashed) ||
+      (this.options.tagId && asset.tags && !asset.tags.includes(this.options.tagId)) ||
+      (this.options.assetFilter !== undefined && !this.options.assetFilter.has(asset.id))
     );
   }
 
@@ -675,21 +675,21 @@ export class TimelineManager extends VirtualScrollManager {
     if (this.isExcluded(asset)) {
       return false;
     }
-    if (this.#options.albumId || this.#options.personId || this.#options.timelineAlbumId) {
+    if (this.options.albumId || this.options.personId || this.options.timelineAlbumId) {
       return false;
     }
-    if (this.#options.userId && !this.#options.withPartners && asset.ownerId !== this.#options.userId) {
+    if (this.options.userId && !this.options.withPartners && asset.ownerId !== this.options.userId) {
       return false;
     }
     return true;
   }
 
   getAssetOrder() {
-    return this.#options.order ?? AssetOrder.Desc;
+    return this.options.order ?? AssetOrder.Desc;
   }
 
   getOrderBy() {
-    return this.#options.orderBy ?? AssetOrderBy.TakenAt;
+    return this.options.orderBy ?? AssetOrderBy.TakenAt;
   }
 
   protected postCreateSegments(): void {
@@ -702,7 +702,7 @@ export class TimelineManager extends VirtualScrollManager {
 
   protected postUpsert(context: GroupInsertionCache): void {
     for (const group of context.existingTimelineDays) {
-      group.sortAssets(this.#options.order);
+      group.sortAssets(this.options.order);
     }
 
     for (const timelineMonth of context.bucketsWithNewTimelineDays) {

@@ -74,16 +74,26 @@
     assetMultiSelectManager.clear();
   };
 
-  const items = $derived(
-    memoryManager.memories.map((memory) => ({
-      id: memory.id,
-      title: $memoryLaneTitle(memory),
-      href: Route.viewMemory({ id: memory.id, assetId: memory.assets[0].id }),
-      alt: $t('memory_lane_title', { values: { title: $getAltText(toTimelineAsset(memory.assets[0])) } }),
-      src: getAssetMediaUrl({ id: memory.assets[0].id }),
-      type: memory.type,
-    })),
-  );
+  const items = $derived.by(() => {
+    const libraryIds = timelineManager.options.libraryIds;
+
+    return memoryManager.memories
+      .map((memory) => ({
+        ...memory,
+        assets: libraryIds
+          ? memory.assets.filter((asset) => asset.libraryId && libraryIds.includes(asset.libraryId))
+          : memory.assets,
+      }))
+      .filter((memory) => memory.assets.length > 0)
+      .map((memory) => ({
+        id: memory.id,
+        title: $memoryLaneTitle(memory),
+        href: Route.viewMemory({ id: memory.id, assetId: memory.assets[0].id }),
+        alt: $t('memory_lane_title', { values: { title: $getAltText(toTimelineAsset(memory.assets[0])) } }),
+        src: getAssetMediaUrl({ id: memory.assets[0].id }),
+        type: memory.type,
+      }));
+  });
 
   memoryManager.setFilters({ $for: DateTime.now().toISODate() });
 </script>
