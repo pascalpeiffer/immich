@@ -81,7 +81,7 @@
       .map((memory) => ({
         ...memory,
         assets: libraryIds
-          ? memory.assets.filter((asset) => asset.libraryId && libraryIds.includes(asset.libraryId))
+          ? memory.assets.filter((asset) => asset.libraryId && libraryIds.includes(asset.libraryId!))
           : memory.assets,
       }))
       .filter((memory) => memory.assets.length > 0)

@@ -582,7 +582,7 @@
     if (options) {
       const newOptions = { ...options };
       newOptions.libraryIds = librarySelectedFilter.length > 0 ? librarySelectedFilter : undefined;
-      void timelineManager.updateOptions(newOptions);
+      options = newOptions;
     }
   };
 </script>
