@@ -17,8 +17,18 @@ export const load = (async ({ url, params }) => {
   await memoryManager.loading;
 
   const memory = await memoryManager.loadMemory(params.id);
+
   if (!memory) {
     redirect(307, memoryManager.memoriesHref);
+  }
+
+  if (url.searchParams.has('libraryFilter') && memory.assets) {
+    const libraryFilter = url.searchParams.get('libraryFilter')?.split(',') ?? [];
+    memory!.assets = memory!.assets.filter((asset) => asset.libraryId && libraryFilter.includes(asset.libraryId!));
+  }
+
+  if (memory.assets === undefined || memory.assets.length === 0) {
+    redirect(307, Route.memories());
   }
 
   if (params.assetId) {

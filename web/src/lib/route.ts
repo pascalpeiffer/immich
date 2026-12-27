@@ -76,6 +76,18 @@ export const Route = {
   memories: (params?: { isSaved?: boolean }) => '/memories' + asQueryString(params),
   viewMemory: ({ id, ...params }: { id: string; assetId?: string; isSaved?: boolean }) =>
     `/memories/${id}` + asQueryString(params),
+  viewMemoryWithLibraryFilter: ({
+    id,
+    libraryFilterIds,
+    ...params
+  }: {
+    id: string;
+    assetId?: string;
+    isSaved?: boolean;
+    libraryFilterIds?: string[];
+  }) =>
+    `/memories/${id}` +
+    asQueryString({ libraryFilter: libraryFilterIds ? libraryFilterIds.toString() : undefined, ...params }),
   viewMemoryAsset: ({ id, assetId, ...params }: { id: string; assetId: string; isSaved?: boolean }) =>
     `/memories/${id}/photos/${assetId}` + asQueryString({ assetId, ...params }),
 

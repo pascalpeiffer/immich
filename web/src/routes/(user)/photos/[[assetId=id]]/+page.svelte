@@ -30,7 +30,7 @@
   import { getAltText } from '#lib/utils/thumbnail-util.ts';
   import { toTimelineAsset } from '#lib/utils/timeline-util.ts';
   import { AssetVisibility } from '@immich/sdk';
-  import { ActionButton, CommandPaletteDefaultProvider, ImageCarousel } from '@immich/ui';
+  import { ActionButton, CommandPaletteDefaultProvider, ImageCarousel, asQueryString } from '@immich/ui';
   import { mdiDotsVertical } from '@mdi/js';
   import { DateTime } from 'luxon';
   import { t } from 'svelte-i18n';
@@ -88,7 +88,11 @@
       .map((memory) => ({
         id: memory.id,
         title: $memoryLaneTitle(memory),
-        href: Route.viewMemory({ id: memory.id, assetId: memory.assets[0].id }),
+        href: Route.viewMemoryWithLibraryFilter({
+          id: memory.id,
+          assetId: memory.assets[0].id,
+          libraryFilterIds: libraryIds,
+        }),
         alt: $t('memory_lane_title', { values: { title: $getAltText(toTimelineAsset(memory.assets[0])) } }),
         src: getAssetMediaUrl({ id: memory.assets[0].id }),
         type: memory.type,
