@@ -5,12 +5,12 @@ import {
   Column,
   CreateDateColumn,
   ForeignKeyColumn,
-  type Generated,
   Index,
   PrimaryGeneratedColumn,
   Table,
   Timestamp,
   UpdateDateColumn,
+  type Generated,
 } from '@immich/sql-tools';
 import { AssetVisibility } from 'src/enum.js';
 import { asset_visibility_enum } from 'src/schema/enums.js';

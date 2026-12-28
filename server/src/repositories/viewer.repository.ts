@@ -1,4 +1,4 @@
-import { type Insertable, Kysely, NotNull, Updateable } from 'kysely';
+import { Kysely, NotNull, Updateable, type Insertable } from 'kysely';
 import { InjectKysely } from 'nestjs-kysely';
 import { DummyValue, GenerateSql } from 'src/decorators.js';
 import { AssetVisibility } from 'src/enum.js';

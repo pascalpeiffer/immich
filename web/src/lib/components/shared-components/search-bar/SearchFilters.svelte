@@ -2,13 +2,9 @@
   import SearchLibrarySection from '#lib/components/shared-components/search-bar/SearchLibrarySection.svelte';
   import { authManager } from '#lib/managers/auth-manager.svelte.ts';
   import { searchManager } from '#lib/managers/search-manager.svelte.ts';
-  import {
-    getAllLibraries,
-    getAllTags,
-    type LibraryWithAssetResponseDto,
-    type PersonResponseDto,
-    type TagResponseDto,
-  } from '@immich/sdk';
+  import { createQuery } from '#lib/queries/client.ts';
+  import { getAllTagsQuery } from '#lib/queries/tag.query.ts';
+  import { type LibraryWithAssetResponseDto, type PersonResponseDto } from '@immich/sdk';
   import { Button, Text } from '@immich/ui';
   import {
     mdiAccount,
@@ -77,8 +73,8 @@
   let libraryPromise = $state<Promise<LibraryWithAssetResponseDto[]>>();
   let people = $state<PersonResponseDto[]>();
   let libraries = $state<LibraryWithAssetResponseDto[]>();
-  let tagsPromise = $state<Promise<TagResponseDto[]>>();
-  let tags = $state<TagResponseDto[]>();
+  const tagsQuery = createQuery(() => ({ ...getAllTagsQuery(), enabled: !!searchManager.filter.tagIds?.size }));
+  const tags = $derived(tagsQuery.data);
 
   let typeTitle = $derived(getSearchTypeTitle(searchManager.filter.queryType));
   let peopleTitle = $state<string>();
@@ -156,7 +152,7 @@
       searchManager.filter.camera.make !== undefined ||
       searchManager.filter.camera.model !== undefined ||
       searchManager.filter.camera.lensModel !== undefined ||
-      searchManager.filter.rating,
+      searchManager.filter.rating !== undefined,
   );
 
   const clear = () => {
@@ -173,11 +169,6 @@
     if (searchManager.filter.libraryIds.size > 0 && !libraryPromise) {
       libraryPromise = getLibraries(searchManager.filter.libraryIds);
       void libraryPromise.then((res) => (libraries = res));
-    }
-
-    if (searchManager.filter.tagIds?.size && !tagsPromise) {
-      tagsPromise = getAllTags();
-      void tagsPromise.then((res) => (tags = res));
     }
   });
 
@@ -259,7 +250,7 @@
           {:else if activeFilter === 'places'}
             <SearchLocationSection />
           {:else if activeFilter === 'tags'}
-            <SearchTagsSection bind:title={tagsTitle} parentPromise={tagsPromise} />
+            <SearchTagsSection bind:title={tagsTitle} />
           {:else if activeFilter === 'media'}
             <SearchMediaSection />
           {:else if activeFilter === 'library'}
@@ -291,8 +282,10 @@
           variant={advancedFiltersSet ? 'outline' : 'ghost'}
           leadingIcon={mdiTune}
           trailingIcon={showAdvanced ? mdiChevronUp : mdiChevronDown}
-          onclick={() => (showAdvanced = !showAdvanced)}>{$t('advanced_filters')}</Button
+          onclick={() => (showAdvanced = !showAdvanced)}
         >
+          {$t('advanced_filters')}
+        </Button>
         <div class="flex-1"></div>
         <Button
           size="small"
@@ -300,8 +293,10 @@
           variant="outline"
           color="secondary"
           class="bg-transparent"
-          onclick={() => clear()}>{$t('clear_all')}</Button
+          onclick={() => clear()}
         >
+          {$t('clear_all')}
+        </Button>
         <Button size="small" shape="round" onclick={() => onSearch()}>{$t('search')}</Button>
       </div>
     </div>

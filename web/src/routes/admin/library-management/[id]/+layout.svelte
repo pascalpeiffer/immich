@@ -8,7 +8,7 @@
   import UserAvatar from '#lib/components/shared-components/UserAvatar.svelte';
   import LibraryFolderAddModal from '#lib/modals/LibraryFolderAddModal.svelte';
   import LibraryViewerAddModal from '#lib/modals/LibraryViewerAddModal.svelte';
-  import { createPreloadedQuery } from '#lib/queries/client.ts';
+  import { createPreloadedQuery, createQuery } from '#lib/queries/client.ts';
   import { getLibraryQuery, getLibraryStatisticsQuery } from '#lib/queries/library.query.ts';
   import { Route } from '#lib/route.ts';
   import {
@@ -36,7 +36,6 @@
     mdiPlayCircle,
     mdiPlusBoxOutline,
   } from '@mdi/js';
-  import { createQuery } from '@tanstack/svelte-query';
   import { t } from 'svelte-i18n';
   import type { LayoutProps } from './$types';
 

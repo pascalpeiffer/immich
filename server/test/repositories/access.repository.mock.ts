@@ -27,6 +27,7 @@ export const newAccessRepositoryMock = (): IAccessRepositoryMock => {
     },
 
     asset: {
+      checkViewerAccess: vitest.fn().mockResolvedValue(new Set()),
       checkOwnerAccess: vitest.fn().mockResolvedValue(new Set()),
       checkAlbumAccess: vitest.fn().mockResolvedValue(new Set()),
       checkPartnerAccess: vitest.fn().mockResolvedValue(new Set()),
@@ -60,6 +61,8 @@ export const newAccessRepositoryMock = (): IAccessRepositoryMock => {
     },
 
     person: {
+      checkViewerFaceAccess: vitest.fn().mockResolvedValue(new Set()),
+      checkViewerAccess: vitest.fn().mockResolvedValue(new Set()),
       checkFaceOwnerAccess: vitest.fn().mockResolvedValue(new Set()),
       checkAccess: vitest.fn().mockResolvedValue(new Set()),
     },

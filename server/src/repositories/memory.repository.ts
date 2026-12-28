@@ -16,8 +16,8 @@ import { AssetFileType, AssetOrderWithRandom, AssetVisibility } from 'src/enum.j
 import { type YearMonthDay } from 'src/repositories/asset.repository.js';
 import { DB } from 'src/schema/index.js';
 import { MemoryTable } from 'src/schema/tables/memory.table.js';
-import { hasAssetAccess } from 'src/utils/database.js';
 import type { IBulkAsset } from 'src/types.js';
+import { hasAssetAccess } from 'src/utils/database.js';
 import { asLocalTime } from 'src/utils/date.js';
 
 const asMakeDate = (eb: ExpressionBuilder<DB, 'asset'>, { year, month, day }: YearMonthDay) =>
@@ -101,7 +101,7 @@ export class MemoryRepository implements IBulkAsset {
                         .onRef('person.personGroupId', '=', 'asset_face.personGroupId')
                         .onRef('person.ownerId', '=', 'asset.ownerId'),
                     )
-                    .select((eb) => eb.val(1).as('one'))
+                    .select((eb) => eb.lit(1).as('one'))
                     .whereRef('asset_face.assetId', '=', 'asset.id')
                     .where('person.isHidden', '=', true),
                 ),

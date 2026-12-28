@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Options, Param, Post, Put, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
-import type { AuthDto } from 'src/dtos/auth.dto.js';
 import { Endpoint, HistoryBuilder } from 'src/decorators.js';
+import type { AuthDto } from 'src/dtos/auth.dto.js';
 import { LibraryResponseDto, LibraryWithAssetResponseDto } from 'src/dtos/library.dto.js';
 import { ViewerCreateDto, ViewerResponseDto, ViewerUpdateDto } from 'src/dtos/viewer.dto.js';
 import { ApiTag, Permission } from 'src/enum.js';

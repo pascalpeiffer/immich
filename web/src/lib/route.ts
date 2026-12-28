@@ -96,6 +96,7 @@ export const Route = {
 
   // people
   people: () => '/people',
+  managePeople: () => '/people/manage',
   viewPerson: ({ id }: { id: string }, params?: { previousRoute?: string; action?: 'merge' }) =>
     `/people/${id}` + asQueryString(params),
 

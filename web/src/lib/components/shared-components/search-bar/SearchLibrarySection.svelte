@@ -14,7 +14,6 @@
     parentPromise: Promise<LibraryWithAssetResponseDto[]> | undefined;
   }
 
-  // eslint-disable-next-line no-useless-assignment
   let { title = $bindable(), parentPromise }: Props = $props();
 
   let selectedLibraries = $derived(searchManager.filter.libraryIds);
