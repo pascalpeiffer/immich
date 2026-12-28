@@ -103,21 +103,7 @@ export class AssetService extends BaseService {
       asset.visibility = vis;
     }
 
-    if (auth.sharedLink && !auth.sharedLink.showExif) {
-      return mapAsset(asset, { withStack: true, auth });
-    }
-
-    const data = mapAsset(asset, { withStack: true, auth });
-
-    if (auth.sharedLink) {
-      delete data.owner;
-    }
-
-    if (auth.sharedLink) {
-      data.people = [];
-    }
-
-    return data;
+    return mapAsset(asset, { withStack: true, auth });
   }
 
   //TODO UPDATE PERMS ETC
@@ -126,9 +112,9 @@ export class AssetService extends BaseService {
     const repos = { asset: this.assetRepository, event: this.eventRepository };
 
     const viewerAccessIds = await this.accessRepository.asset.checkViewerAccess(auth.user.id, new Set<string>([id]));
-    const viewerAsset = await this.assetRepository.getById(id);
     if (viewerAccessIds.has(id)) {
       await this.requireAccess({ auth, permission: Permission.AssetRead, ids: [id] });
+      const viewerAsset = await this.assetRepository.getById(id);
       if (!viewerAsset) {
         throw new BadRequestException('Asset not found');
       }

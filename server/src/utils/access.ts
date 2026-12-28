@@ -290,16 +290,9 @@ const checkOtherAccess = async (access: AccessRepository, request: OtherAccessRe
       return isOwner.union(isViewer);
     }
 
-    case Permission.AssetFileRead: {
-      const isOwner = await access.asset.checkOwnerAccess(auth.user.id, ids, auth.session?.hasElevatedPermission);
-      const isViewer = await access.asset.checkViewerAccess(auth.user.id, ids.difference(isOwner));
-      return isOwner.union(isViewer);
-    }
-
+    case Permission.AssetFileRead:
     case Permission.AssetFileDelete: {
-      const isOwner = await access.asset.checkOwnerAccess(auth.user.id, ids, auth.session?.hasElevatedPermission);
-      const isViewer = await access.asset.checkViewerAccess(auth.user.id, ids.difference(isOwner), { del: true });
-      return isOwner.union(isViewer);
+      return await access.assetFile.checkOwnerAccess(auth.user.id, ids, auth.session?.hasElevatedPermission);
     }
 
     case Permission.AlbumRead: {

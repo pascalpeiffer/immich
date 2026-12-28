@@ -561,7 +561,7 @@ export class AssetRepository {
   async deleteAll(ownerId: string): Promise<void> {
     await this.db
       .deleteFrom('asset')
-      .where((eb) => hasAssetAccess(eb, [ownerId]))
+      .where('ownerId', '=', ownerId)
       .execute();
   }
 
